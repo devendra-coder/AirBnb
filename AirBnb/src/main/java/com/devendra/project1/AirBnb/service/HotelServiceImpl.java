@@ -1,6 +1,8 @@
 package com.devendra.project1.AirBnb.service;
 
 import com.devendra.project1.AirBnb.dto.HotelDto;
+import com.devendra.project1.AirBnb.dto.HotelInfoDto;
+import com.devendra.project1.AirBnb.dto.RoomDto;
 import com.devendra.project1.AirBnb.entity.Hotel;
 import com.devendra.project1.AirBnb.entity.Room;
 import com.devendra.project1.AirBnb.exception.ResourceNotFoundException;
@@ -11,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Slf4j
@@ -51,6 +55,19 @@ public class HotelServiceImpl implements HotelService{
         hotel.setId(id);
         hotel = hotelRepository.save(hotel);
         return modelMapper.map(hotel, HotelDto.class);
+    }
+
+    @Override
+    public HotelInfoDto getHotelInfoById(Long hotelId) {
+        Hotel hotel = hotelRepository
+                .findById(hotelId)
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with ID: "+hotelId));
+
+        List<RoomDto> rooms = hotel.getRooms()
+                .stream()
+                .map((element) -> modelMapper.map(element, RoomDto.class))
+                .toList();
+        return new HotelInfoDto(modelMapper.map(hotel, HotelDto.class), rooms);
     }
 
     @Override

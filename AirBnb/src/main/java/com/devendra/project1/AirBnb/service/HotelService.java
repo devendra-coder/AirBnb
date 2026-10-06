@@ -1,6 +1,7 @@
 package com.devendra.project1.AirBnb.service;
 
 import com.devendra.project1.AirBnb.dto.HotelDto;
+import com.devendra.project1.AirBnb.dto.HotelInfoDto;
 import com.devendra.project1.AirBnb.entity.Hotel;
 import lombok.Data;
 
@@ -16,4 +17,5 @@ public interface HotelService {
 
     void activateHotel(Long hotelId);
 
+    HotelInfoDto getHotelInfoById(Long hotelId);
 }
