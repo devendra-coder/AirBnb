@@ -28,7 +28,7 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
             GROUP BY i.hotel, i.room
             HAVING COUNT(i.date) = :dateCount
             """)
-    Page<Hotel> findHotelWithAvailableInventory(
+    Page<Hotel> findHotelsWithAvailableInventory(
             @Param("city") String city,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,
@@ -52,4 +52,6 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
             @Param("endDate") LocalDate endDate,
             @Param("roomsCount") Integer roomsCount
     );
+
+    List<Inventory> findByHotelAndDateBetween(Hotel hotel, LocalDate startDate, LocalDate endDate);
 }

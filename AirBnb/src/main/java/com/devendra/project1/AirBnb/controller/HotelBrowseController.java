@@ -2,6 +2,7 @@ package com.devendra.project1.AirBnb.controller;
 
 import com.devendra.project1.AirBnb.dto.HotelDto;
 import com.devendra.project1.AirBnb.dto.HotelInfoDto;
+import com.devendra.project1.AirBnb.dto.HotelPriceDto;
 import com.devendra.project1.AirBnb.dto.HotelSearchRequest;
 import com.devendra.project1.AirBnb.service.HotelService;
 import com.devendra.project1.AirBnb.service.InventoryService;
@@ -21,9 +22,9 @@ public class HotelBrowseController {
     private final HotelService hotelService;
 
     @GetMapping("/search")
-    public ResponseEntity<Page<HotelDto>> searchHotels(@RequestBody HotelSearchRequest hotelSearchRequest){
+    public ResponseEntity<Page<HotelPriceDto>> searchHotels(@RequestBody HotelSearchRequest hotelSearchRequest){
 
-        Page<HotelDto> page = inventoryService.searchHotels(hotelSearchRequest);
+        var page = inventoryService.searchHotels(hotelSearchRequest);
         return ResponseEntity.ok(page);
     }
 
