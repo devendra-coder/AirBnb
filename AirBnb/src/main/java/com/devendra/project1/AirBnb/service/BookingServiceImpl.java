@@ -6,11 +6,13 @@ import com.devendra.project1.AirBnb.dto.GuestDto;
 import com.devendra.project1.AirBnb.entity.*;
 import com.devendra.project1.AirBnb.entity.enums.BookingStatus;
 import com.devendra.project1.AirBnb.exception.ResourceNotFoundException;
+import com.devendra.project1.AirBnb.exception.UnAuthorisedException;
 import com.devendra.project1.AirBnb.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.boot.model.internal.GeneratorStrategies;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,6 +88,11 @@ public class BookingServiceImpl implements BookingService{
 
        Booking booking = bookingRepository.findById(bookingId).orElseThrow(() ->
                 new ResourceNotFoundException("Booking not found with id: "+ bookingId));
+       User user = getCurrentUser();
+
+       if(user.equals(booking.getUser())){
+           throw new UnAuthorisedException("Booking does not belong to this user with id: "+user.getId());
+       }
 
        if(hasBookingExpired(booking))
            throw new IllegalStateException("Booking has already expired");
@@ -110,8 +117,6 @@ public class BookingServiceImpl implements BookingService{
     }
 
     public User getCurrentUser(){
-        User user = new User();
-        user.setId(1L); // TODO: remove dummy user
-        return user;
+        return (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 }
