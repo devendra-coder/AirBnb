@@ -61,6 +61,12 @@ public class BookingServiceImpl implements BookingService{
     @Transactional
     public BookingDto initialiseBooking(BookingRequest bookingRequest) {
 
+        LocalDate checkIn = bookingRequest.getCheckInDate();
+        LocalDate checkOut = bookingRequest.getCheckOutDate();
+        if (checkIn == null || checkOut == null || !checkOut.isAfter(checkIn)) {
+            throw new IllegalArgumentException("Check-out date must be after check-in date");
+        }
+
         log.info("Initializing booking for hotel: {}, room: {}, date {}-{}", bookingRequest.getHotelId(),
                 bookingRequest.getRoomId(), bookingRequest.getCheckInDate(), bookingRequest.getCheckOutDate());
 
@@ -73,8 +79,8 @@ public class BookingServiceImpl implements BookingService{
         List<Inventory> inventoryList = inventoryRepository.findAndLockAvailableInventory(room.getId(),
                 bookingRequest.getCheckInDate(), bookingRequest.getCheckOutDate(), bookingRequest.getRoomsCount());
 
-        long daysCount = ChronoUnit.DAYS.between(bookingRequest.getCheckInDate(), bookingRequest.getCheckOutDate())+1;
-        if(inventoryList.size() != daysCount){
+        long nights = ChronoUnit.DAYS.between(bookingRequest.getCheckInDate(), bookingRequest.getCheckOutDate());
+        if(inventoryList.size() != nights){
             throw new IllegalStateException("Room is not available");
         }
 
@@ -185,6 +191,11 @@ public class BookingServiceImpl implements BookingService{
                 log.info("Found booking ID: {}", booking.getId());
                 log.info("Current booking status: {}", booking.getBookingStatus());
 
+                if (booking.getBookingStatus() == BookingStatus.CONFIRMED) {
+                    log.info("Booking {} already confirmed, ignoring duplicate webhook", booking.getId());
+                    return;
+                }
+
                 booking.setBookingStatus(BookingStatus.CONFIRMED);
                 bookingRepository.save(booking);
 
@@ -251,18 +262,22 @@ public class BookingServiceImpl implements BookingService{
         booking.setBookingStatus(BookingStatus.CANCELLED);
         bookingRepository.save(booking);
 
-        inventoryRepository.findAndLockReservedInventory(
+        inventoryRepository.findAndLockBookedInventory(
                 booking.getRoom().getId(),
-                booking.getCheckInDate(),
-                booking.getCheckOutDate(),
-                booking.getRoomsCount()
-        );
-
-        inventoryRepository.cancelBooking(booking.getRoom().getId(),
                 booking.getCheckInDate(),
                 booking.getCheckOutDate(),
                 booking.getRoomsCount());
 
+        int updatedRows = inventoryRepository.cancelBooking(
+                booking.getRoom().getId(),
+                booking.getCheckInDate(),
+                booking.getCheckOutDate(),
+                booking.getRoomsCount());
+
+        long expectedNights = ChronoUnit.DAYS.between(booking.getCheckInDate(), booking.getCheckOutDate());
+        if (updatedRows != expectedNights) {
+            throw new IllegalStateException("Inventory release mismatch for booking " + booking.getId());
+        }
         //handle refund
         try {
             Session session = Session.retrieve(booking.getPaymentSessionId());

@@ -16,7 +16,8 @@ public interface HotelMinPriceRepository extends JpaRepository<HotelMinPrice, Lo
             SELECT new com.devendra.project1.AirBnb.dto.HotelPriceDto(i.hotel, AVG(i.price))
             FROM HotelMinPrice i
             WHERE i.hotel.city = :city
-                 AND i.date BETWEEN :startDate AND :endDate
+                 AND i.date >= :startDate
+                 AND i.date < :endDate
                  AND i.hotel.active = true
             GROUP BY i.hotel
             """)

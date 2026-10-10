@@ -44,7 +44,8 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
            SELECT i
            FROM Inventory i
            WHERE i.room.id = :roomId
-                 AND i.date BETWEEN :startDate AND :endDate
+                 AND i.date >= :startDate
+                 AND i.date < :endDate
                  AND i.closed = false
                  AND (i.totalCount - i.bookedCount - i.reservedCount) >= :roomsCount
            """)
@@ -60,7 +61,8 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
            SELECT i
            FROM Inventory i
            WHERE i.room.id = :roomId
-                 AND i.date BETWEEN :startDate AND :endDate
+                 AND i.date >= :startDate
+                 AND i.date < :endDate
                  AND (i.totalCount - i.bookedCount) >= :numberOfRooms
                  AND i.closed = false
            """)
@@ -78,7 +80,8 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
            SET i.reservedCount = i.reservedCount - :numberOfRooms,
                i.bookedCount = i.bookedCount + :numberOfRooms
            WHERE i.room.id = :roomId
-             AND i.date BETWEEN :startDate AND :endDate
+             AND i.date >= :startDate
+             AND i.date < :endDate
              AND (i.totalCount - i.bookedCount) >= :numberOfRooms
              AND i.reservedCount >= :numberOfRooms
              AND i.closed = false
@@ -93,9 +96,9 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
            UPDATE Inventory i
            SET i.bookedCount = i.bookedCount - :numberOfRooms
            WHERE i.room.id = :roomId
-             AND i.date BETWEEN :startDate AND :endDate
-             AND (i.totalCount - i.bookedCount) >= :numberOfRooms
-             AND i.closed = false
+             AND i.date >= :startDate
+             AND i.date < :endDate
+             AND i.bookedCount >= :numberOfRooms
            """)
     int cancelBooking(@Param("roomId") Long roomId,
                          @Param("startDate") LocalDate startDate,
@@ -130,4 +133,17 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
                         @Param("endDate") LocalDate endDate,
                         @Param("closed") Boolean closed,
                         @Param("surgeFactor") BigDecimal surgeFactor);
+
+    @Query("""
+       SELECT i FROM Inventory i
+       WHERE i.room.id = :roomId
+         AND i.date >= :startDate
+         AND i.date < :endDate
+         AND i.bookedCount >= :numberOfRooms
+       """)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Inventory> findAndLockBookedInventory(@Param("roomId") Long roomId,
+                                               @Param("startDate") LocalDate startDate,
+                                               @Param("endDate") LocalDate endDate,
+                                               @Param("numberOfRooms") Integer numberOfRooms);
 }
