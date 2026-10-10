@@ -43,7 +43,7 @@ public class WebSecurityConfig {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers( "/admin/**").hasRole("HOTEL_MANAGER")
-                        .requestMatchers( "/booking/**").authenticated()
+                        .requestMatchers( "/bookings/**").authenticated()
                         .requestMatchers( "/users/**").authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(exHandlingConfig -> exHandlingConfig.accessDeniedHandler(accessDeniedHandler()));
