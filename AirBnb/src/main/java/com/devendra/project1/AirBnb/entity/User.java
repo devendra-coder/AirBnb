@@ -1,6 +1,7 @@
 package com.devendra.project1.AirBnb.entity;
 
 
+import com.devendra.project1.AirBnb.entity.enums.Gender;
 import com.devendra.project1.AirBnb.entity.enums.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -10,6 +11,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.awt.*;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -33,6 +35,11 @@ public class User implements UserDetails {
 
     private String name;
 
+    private LocalDate dateOfBirth;
+
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
     private Set<Role> roles;
@@ -51,13 +58,15 @@ public class User implements UserDetails {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) return true;
+        if (o == null || !(o instanceof User)) return false;
+
         User user = (User) o;
-        return Objects.equals(id, user.id);
+        return id != null && Objects.equals(id, user.getId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(id);
+        return User.class.hashCode();
     }
 }
